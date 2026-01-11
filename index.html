@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dalailussunna ERP Ultimate</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root { 
+            --primary: #2563eb; --primary-dark: #1e40af; 
+            --bg: #f8fafc; --text: #1e293b; 
+            --card-bg: #ffffff; --input-bg: #f1f5f9;
+            --shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        body.dark-mode {
+            --primary: #60a5fa; --primary-dark: #3b82f6;
+            --bg: #0f172a; --text: #f8fafc;
+            --card-bg: #1e293b; --input-bg: #334155;
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); padding-bottom: 80px; transition: 0.3s; }
+        .malayalam { font-family: 'Manjari', sans-serif; }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+        /* --- COMPONENTS --- */
+        .card-box { background: var(--card-bg); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 15px; border: 1px solid rgba(0,0,0,0.03); transition: transform 0.2s; }
+        .card-box:active { transform: scale(0.99); }
+        
+        .btn-modern { border-radius: 12px; padding: 12px; font-weight: 600; width: 100%; border: none; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-modern:active { transform: scale(0.95); }
+        .btn-primary-m { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+        .btn-danger-m { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; }
+        
+        .form-control, .form-select { background-color: var(--input-bg); border: none; color: var(--text); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+        .form-control:focus { box-shadow: 0 0 0 2px var(--primary); }
+
+        /* --- GUIDE CARDS --- */
+        .guide-card { background: var(--input-bg); padding: 15px; border-radius: 15px; height: 100%; }
+        .guide-icon { width: 40px; height: 40px; background: var(--card-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* --- STORY SCROLL --- */
+        .story-scroll { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 5px; scroll-behavior: smooth; }
+        .story-scroll::-webkit-scrollbar { display: none; }
+        .story-card { min-width: 220px; background: var(--card-bg); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); position: relative; }
+        .story-img { width: 100%; height: 130px; object-fit: cover; }
+        .story-content { padding: 10px; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100vh; background: var(--card-bg); z-index: 1050; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); padding: 20px; overflow-y: auto; box-shadow: 5px 0 25px rgba(0,0,0,0.1); }
+        .sidebar.active { left: 0; }
+        .menu-link { padding: 12px; color: var(--text); display: flex; align-items: center; border-radius: 10px; margin-bottom: 5px; text-decoration: none; opacity: 0.8; font-weight: 500; transition: 0.2s; }
+        .menu-link.active { background: var(--input-bg); color: var(--primary); opacity: 1; font-weight: 600; padding-left: 18px; }
+        .menu-link i { width: 25px; font-size: 1.2rem; margin-right: 10px; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040; display: none; backdrop-filter: blur(4px); }
+
+        /* --- HEADER & SHEETS --- */
+        .app-header { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); padding: 15px 20px; position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 15px rgba(0,0,0,0.03); }
+        body.dark-mode .app-header { background: rgba(30,41,59,0.85); }
+        
+        .bottom-sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--card-bg); border-top-left-radius: 25px; border-top-right-radius: 25px; padding: 25px; z-index: 1100; transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -10px 40px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; color: var(--text); }
+        .bottom-sheet.open { bottom: 0; }
+
+        /* --- LISTS --- */
+        .list-item { background: var(--card-bg); padding: 15px; border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); border-left: 4px solid transparent; transition: 0.2s; }
+        .list-item:hover { transform: translateX(2px); border-left-color: var(--primary); }
+        .att-btn { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-left: 5px; background: var(--input-bg); cursor: pointer; transition: 0.2s; }
+        .att-btn.p.active { background: #10b981; color: white; box-shadow: 0 4px 10px rgba(16,185,129,0.3); } 
+        .att-btn.a.active { background: #ef4444; color: white; box-shadow: 0 4px 10px rgba(239,68,68,0.3); } 
+        .att-btn.l.active { background: #f59e0b; color: white; box-shadow: 0 4px 10px rgba(245,158,11,0.3); }
+
+        /* --- ID CARD & PRINT --- */
+        #idOverlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:3000; display:none; overflow-y:auto; padding:20px; }
+        .id-box { width: 320px; height: 480px; background: #fff; border-radius:15px; position: relative; overflow: hidden; margin: 20px auto; color: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .id-bg { position: absolute; top: 0; left: 0; width: 100%; height: 130px; background: #2563eb; border-bottom-right-radius: 50%; }
+        .id-pic { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); width: 110px; height: 120px; border: 4px solid white; background: #eee; overflow: hidden; border-radius: 12px; }
+        .id-pic img { width: 100%; height: 100%; object-fit: cover; }
+        .id-info { margin-top: 210px; text-align: center; padding: 0 20px; }
+
+        /* PRINT RULES */
+        #printArea, #pdfArea, #ttPrintArea { display: none; background: white; color: black; padding: 40px; font-family: 'Times New Roman', serif; }
+        .pdf-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .pdf-table th, .pdf-table td { border: 1px solid #000; padding: 8px; text-align: left; }
+        .tt-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 18px; }
+        .tt-table th { background: #000; color: #fff; padding: 15px; border: 2px solid #000; }
+        .tt-table td { border: 2px solid #000; padding: 15px; vertical-align: top; height: 100px; }
+        
+        @media print { 
+            body * { visibility: hidden; } 
+            .print-active-form #printArea, .print-active-form #printArea * { visibility: visible; }
+            .print-active-form #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+            .print-active-id #idOverlay, .print-active-id .id-box, .print-active-id .id-box * { visibility: visible; }
+            .print-active-id #idOverlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; z-index: 9999; display: flex; justify-content: center; align-items: flex-start; padding-top: 20px; }
+            .print-active-tt #ttPrintArea, .print-active-tt #ttPrintArea * { visibility: visible; }
+            .print-active-tt #ttPrintArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+            .no-print, .print-fab { display: none !important; }
+        }
+        .print-fab { position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--text); color: var(--card-bg); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 5px 20px rgba(0,0,0,0.3); z-index: 1000; border: none; transition: 0.3s; }
+        .print-fab:active { transform: scale(0.9) rotate(90deg); }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" style="position:fixed; top:0; left:0; width:100%; height:100vh; background:var(--bg); z-index:3000; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+        <div class="card-box text-center animate-in" style="width:85%; max-width:350px;">
+            <i class="bi bi-shield-lock-fill text-primary" style="font-size:3rem;"></i>
+            <h3 class="fw-bold mb-4 mt-2">Admin Login</h3>
+            <input type="text" id="uName" class="form-control" placeholder="Username">
+            <input type="password" id="pWord" class="form-control" placeholder="Password">
+            <button class="btn-modern btn-primary-m" onclick="login()">LOGIN</button>
+            <p id="err" class="text-danger small mt-3 d-none">Wrong Credentials!</p>
+        </div>
+    </div>
+
+    <div id="appShell" style="display:none;">
+        <div class="app-header">
+            <i class="bi bi-list fs-1 cursor-pointer" onclick="toggleSidebar()"></i>
+            <h6 class="m-0 fw-bold text-primary" style="letter-spacing:1px;">DALAILUSSUNNA AYIROOR</h6>
+            <i class="bi bi-moon-stars-fill fs-5 opacity-50 cursor-pointer" onclick="toggleTheme()"></i>
+        </div>
+
+        <div class="overlay" id="mainOverlay" onclick="toggleSidebar()"></div>
+        
+        <div class="sidebar" id="sidebar">
+            <div class="d-flex align-items-center mb-4 px-2">
+                <div style="width:45px;height:45px;background:var(--primary);color:white;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:12px;font-size:1.2rem;">D</div>
+                <div><h6 class="fw-bold m-0">ERP PRO</h6><small class="opacity-75">Version 11.0</small></div>
+            </div>
+            
+            <small class="text-uppercase fw-bold opacity-50 ms-2" style="font-size:0.7rem;">Academic</small>
+            <div class="menu-link active" onclick="nav('dashboard')"><i class="bi bi-grid-fill"></i> Dashboard</div>
+            <div class="menu-link" onclick="nav('students')"><i class="bi bi-people-fill"></i> Students</div>
+            <div class="menu-link" onclick="nav('attendance')"><i class="bi bi-check-circle-fill"></i> Attendance</div>
+            <div class="menu-link" onclick="nav('timetable')"><i class="bi bi-calendar-week-fill"></i> Time Table</div>
+            
+            <small class="text-uppercase fw-bold opacity-50 ms-2 mt-3 d-block" style="font-size:0.7rem;">Admin</small>
+            <div class="menu-link" onclick="nav('accounts')"><i class="bi bi-wallet-fill"></i> Accounts</div>
+            <div class="menu-link" onclick="nav('staff')"><i class="bi bi-person-badge-fill"></i> Staff & ID</div>
+            <div class="menu-link" onclick="nav('food')"><i class="bi bi-basket-fill"></i> Food Routing</div>
+            <div class="menu-link" onclick="nav('leave')"><i class="bi bi-send-fill"></i> Leave Tracker</div>
+            
+            <small class="text-uppercase fw-bold opacity-50 ms-2 mt-3 d-block" style="font-size:0.7rem;">Support</small>
+            <div class="menu-link" onclick="nav('guide')"><i class="bi bi-book-half"></i> User Guide</div>
+            <div class="menu-link" onclick="nav('help')"><i class="bi bi-headset"></i> Help & Feedback</div>
+            
+            <small class="text-uppercase fw-bold opacity-50 ms-2 mt-3 d-block" style="font-size:0.7rem;">Social</small>
+            <a href="https://www.instagram.com/_dalailusunna_ayr?igsh=dzgwcTB2ZWE1NjB2" target="_blank" class="menu-link"><i class="bi bi-instagram text-danger"></i> Dars Insta</a>
+            <a href="https://www.instagram.com/_.dalenzia_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="menu-link"><i class="bi bi-instagram text-warning"></i> Dalenzia Insta</a>
+            <a href="https://youtube.com/@dssaofficial_ayr?si=8vhBMqHlZhMaMlUS" target="_blank" class="menu-link"><i class="bi bi-youtube text-danger"></i> Youtube Channel</a>
+
+            <div class="mt-4 pt-4 border-top menu-link text-danger" onclick="location.reload()"><i class="bi bi-power"></i> Logout</div>
+        </div>
+
+        <div class="container mt-4">
+            <button class="print-fab" onclick="window.print()"><i class="bi bi-printer"></i></button>
+
+            <div id="dashboard" class="section animate-in">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold m-0 opacity-75">HIGHLIGHTS</h6>
+                    <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openSheet('addStorySheet')">+ Add</button>
+                </div>
+                <div id="storyList" class="story-scroll mb-4"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6"><div class="card-box text-center"><h2 class="fw-bold text-primary m-0" id="dStud">0</h2><small class="opacity-75 fw-bold">Students</small></div></div>
+                    <div class="col-6"><div class="card-box text-center"><h2 class="fw-bold text-success m-0" id="dPres">0</h2><small class="opacity-75 fw-bold">Present</small></div></div>
+                </div>
+
+                <div class="card-box" style="border-left:5px solid var(--primary);">
+                    <div class="d-flex justify-content-between mb-2"><h6 class="fw-bold">അഭ്യർത്ഥന</h6><i class="bi bi-pencil-fill opacity-50" onclick="openSheet('editAbhSheet')"></i></div>
+                    <p class="malayalam small m-0 text-justify" style="line-height:1.6; opacity:0.8" id="dispAbh">Loading...</p>
+                </div>
+            </div>
+
+            <div id="guide" class="section d-none animate-in">
+                <h5 class="fw-bold mb-3 text-primary">User Guide</h5>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="guide-card">
+                            <div class="guide-icon"><i class="bi bi-person-plus-fill"></i></div>
+                            <h6 class="fw-bold malayalam">അഡ്മിഷൻ</h6>
+                            <p class="small opacity-75 malayalam m-0">ഫോട്ടോയും വിവരങ്ങളും നൽകി കുട്ടികളെ ചേർക്കാം. പ്രിന്റ് എടുക്കാം.</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="guide-card">
+                            <div class="guide-icon"><i class="bi bi-check-circle-fill"></i></div>
+                            <h6 class="fw-bold malayalam">ഹാജർ</h6>
+                            <p class="small opacity-75 malayalam m-0">P, A, L ബട്ടണുകൾ ഉപയോഗിച്ച് ഹാജർ രേഖപ്പെടുത്താം. PDF ലഭിക്കും.</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="guide-card">
+                            <div class="guide-icon"><i class="bi bi-wallet2"></i></div>
+                            <h6 class="fw-bold malayalam">കണക്കുകൾ</h6>
+                            <p class="small opacity-75 malayalam m-0">വരവും ചെലവും ഒരൊറ്റ ബട്ടണിൽ രേഖപ്പെടുത്താം. Date വെച്ച് സേവ് ചെയ്യാം.</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="guide-card">
+                            <div class="guide-icon"><i class="bi bi-printer-fill"></i></div>
+                            <h6 class="fw-bold malayalam">പ്രിന്റിംഗ്</h6>
+                            <p class="small opacity-75 malayalam m-0">ഐഡി കാർഡ്, ടൈം ടേബിൾ, അഡ്മിഷൻ ഫോം എന്നിവ പ്രിന്റ് ചെയ്യാം.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="help" class="section d-none animate-in">
+                <div class="card-box text-center py-5 mb-3">
+                    <i class="bi bi-headset text-primary" style="font-size:3rem;"></i>
+                    <h4 class="fw-bold mt-3">Need Help?</h4>
+                    <p class="text-muted small mb-4">Contact our support team for assistance.</p>
+                    <a href="tel:+918547931509" class="btn btn-outline-primary w-100 mb-2 rounded-pill"><i class="bi bi-telephone-fill me-2"></i> +91 8547931509</a>
+                    <a href="tel:+916282925271" class="btn btn-outline-primary w-100 rounded-pill"><i class="bi bi-telephone-fill me-2"></i> +91 6282925271</a>
+                </div>
+                
+                <div class="card-box">
+                    <h6 class="fw-bold mb-3">Send Feedback</h6>
+                    <textarea id="feedTxt" class="form-control mb-3" rows="3" placeholder="Write your suggestions here..."></textarea>
+                    <button class="btn-modern btn-primary-m" onclick="sendFeedback()"><i class="bi bi-whatsapp me-2"></i> Send to WhatsApp</button>
+                </div>
+            </div>
+
+            <div id="accounts" class="section d-none animate-in">
+                <div class="card-box p-2 rounded-pill d-flex mb-4">
+                    <button class="btn btn-sm flex-fill rounded-pill fw-bold btn-primary" id="tabEvt" onclick="swTab('event')">Events</button>
+                    <button class="btn btn-sm flex-fill rounded-pill fw-bold text-muted" id="tabOff" onclick="swTab('office')">Office</button>
+                </div>
+                <div id="secEvent">
+                    <div class="card-box bg-warning text-white text-center mb-3" id="winBox" style="display:none; background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <h1 class="m-0">🏆</h1><h5 class="fw-bold">WINNER</h5><h2 class="fw-bold" id="winName">-</h2><span class="badge bg-white text-dark rounded-pill" id="winAmt">₹0</span>
+                    </div>
+                    <div class="card-box mb-3">
+                        <label class="small fw-bold opacity-50 mb-1">EVENT</label>
+                        <div class="d-flex gap-2"><select id="selEvent" class="form-select fw-bold" onchange="renderAcc()"></select><button class="btn btn-primary rounded-3" onclick="openSheet('addEvtSheet')">+</button></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><div class="card-box py-3 text-center"><h4 class="text-success fw-bold m-0" id="evtCol">₹0</h4><small>Income</small></div></div>
+                        <div class="col-6"><div class="card-box py-3 text-center"><h4 class="text-danger fw-bold m-0" id="evtExp">₹0</h4><small>Expense</small></div></div>
+                    </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <button class="btn-modern btn-primary-m flex-fill" onclick="openTxSheet('event')">Add Transaction</button>
+                        <button class="btn btn-light shadow-sm" onclick="showWinner()">🏆</button>
+                    </div>
+                    <div id="evtList"></div>
+                </div>
+                <div id="secOffice" class="d-none">
+                    <div class="card-box bg-primary text-white text-center mb-4"><small>BALANCE</small><h1 class="fw-bold m-0" id="offBal">₹0</h1></div>
+                    <button class="btn-modern btn-primary-m mb-3" onclick="openTxSheet('office')">Add Transaction</button>
+                    <div id="offList"></div>
+                </div>
+            </div>
+
+            <div id="attendance" class="section d-none animate-in">
+                <div class="card-box d-flex justify-content-between align-items-center mb-3">
+                    <button class="btn btn-light rounded-circle" onclick="chDate(-1)"><</button><span class="fw-bold" id="attDate">Today</span><button class="btn btn-light rounded-circle" onclick="chDate(1)">></button>
+                </div>
+                <div class="d-flex gap-2 mb-3"><button class="btn-modern btn-primary-m" onclick="markAllP()">Mark All Present</button><button class="btn btn-light shadow-sm fw-bold" onclick="dlPDF()">PDF</button></div>
+                <div id="attList"></div>
+            </div>
+
+            <div id="timetable" class="section d-none animate-in">
+                <div class="card-box">
+                    <h6 class="fw-bold mb-3">Weekly Schedule</h6>
+                    <button class="btn btn-dark w-100 mb-3" onclick="startPrint('tt')"><i class="bi bi-printer-fill me-2"></i> Print for Board</button>
+                    <button class="btn-modern btn-primary-m mb-3" onclick="openSheet('addTTSheet')">+ Add Schedule</button>
+                    <div id="ttList"></div>
+                </div>
+            </div>
+
+            <div id="students" class="section d-none animate-in"><button class="btn-modern btn-primary-m mb-3" onclick="openSheet('addStudSheet')">New Admission</button><div id="studentList"></div></div>
+            <div id="staff" class="section d-none animate-in"><button class="btn-modern btn-primary-m mb-3" onclick="openSheet('stSheet')">+ Add Staff</button><div id="staffList"></div></div>
+            <div id="food" class="section d-none animate-in"><button class="btn-modern btn-primary-m mb-3" onclick="openSheet('fdSheet')">+ Add House</button><div id="foodList"></div></div>
+            <div id="leave" class="section d-none animate-in"><button class="btn-modern btn-danger-m mb-3" onclick="openSheet('addLvSheet')">+ Leave Request</button><div id="lvList"></div></div>
+            
+            <div id="settings" class="section d-none animate-in">
+                <div class="card-box">
+                    <h6 class="fw-bold mb-3">System</h6>
+                    <button class="btn-modern btn-primary-m mb-2" onclick="backupData()">Backup Data</button>
+                    <button class="btn-modern btn-danger-m" onclick="resetData()">Factory Reset</button>
+                </div>
+                <div class="text-center mt-4 opacity-50 small">Developed by Basim Aslam Edayur</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+    <div class="bottom-sheet" id="txSheet"><h5 class="fw-bold mb-3">Transaction</h5><div class="d-flex gap-2 mb-3 card-box p-1 rounded-3"><button class="btn btn-sm flex-fill fw-bold btn-success" id="btnInc" onclick="setTxType('inc')">Income</button><button class="btn btn-sm flex-fill fw-bold text-muted" id="btnExp" onclick="setTxType('exp')">Expense</button></div><input type="hidden" id="txMode"><input type="hidden" id="txType" value="inc"><input type="date" id="txDate" class="form-control"><input id="txDesc" class="form-control" placeholder="Name / Purpose"><input type="number" id="txAmt" class="form-control" placeholder="Amount ₹"><button class="btn-modern btn-primary-m" onclick="saveTx()">SAVE</button></div>
+    <div class="bottom-sheet" id="addStudSheet"><h5 class="fw-bold mb-3">Admission</h5><input id="sName" class="form-control" placeholder="Name (English)*"><input id="sMal" class="form-control" placeholder="Name (Malayalam)"><input id="sAdm" class="form-control" placeholder="Admission No"><div class="row g-2 mb-2"><div class="col-6"><input type="date" id="sDob" class="form-control"></div><div class="col-3"><input id="sAge" class="form-control" placeholder="Age"></div><div class="col-3"><input id="sBld" class="form-control" placeholder="Blood"></div></div><input id="sAdh" class="form-control" placeholder="Aadhar No"><input id="sFat" class="form-control" placeholder="Father"><input id="sFmob" class="form-control" placeholder="Father Mob"><input id="sMot" class="form-control" placeholder="Mother"><input id="sMmob" class="form-control" placeholder="Mother Mob"><input id="sGua" class="form-control" placeholder="Guardian"><textarea id="sAddr" class="form-control" placeholder="Address"></textarea><div class="row g-2 mb-2"><div class="col-6"><input id="sPin" class="form-control" placeholder="Pin"></div><div class="col-6"><input id="sMob" class="form-control" placeholder="Student Mob"></div></div><div class="row g-2 mb-2"><div class="col-6"><input id="sMah" class="form-control" placeholder="Mahallu"></div><div class="col-6"><input id="sPan" class="form-control" placeholder="Panchayath"></div></div><div class="row g-2 mb-3"><div class="col-6"><input id="sTal" class="form-control" placeholder="Taluk"></div><div class="col-6"><input id="sDis" class="form-control" placeholder="District"></div></div><input type="file" id="sPhoto" class="form-control" accept="image/*"><button class="btn-modern btn-primary-m" onclick="saveStud()">SAVE ADMISSION</button></div>
+    <div class="bottom-sheet" id="fdSheet"><h5 class="fw-bold">Food</h5><input id="fdN" class="form-control" placeholder="House Name"><input id="fdS" class="form-control" placeholder="Student Name"><input id="fdP" class="form-control" placeholder="Phone"><button class="btn-modern btn-primary-m" onclick="addFd()">Save</button></div>
+    <div class="bottom-sheet" id="stSheet"><h5 class="fw-bold">Staff</h5><input id="stN" class="form-control" placeholder="Name"><select id="stR" class="form-select"><option>Ustad</option><option>Staff</option></select><input id="stM" class="form-control" placeholder="Mobile"><button class="btn-modern btn-primary-m" onclick="addSt()">Save</button></div>
+    <div class="bottom-sheet" id="addLvSheet"><h5 class="fw-bold">Leave</h5><input id="lvName" class="form-control" placeholder="Student"><label class="small">Out</label><input type="datetime-local" id="lvOut" class="form-control"><label class="small">Return</label><input type="datetime-local" id="lvIn" class="form-control"><input id="lvRsn" class="form-control" placeholder="Reason"><button class="btn-modern btn-danger-m" onclick="addLv()">Save</button></div>
+    <div class="bottom-sheet" id="addStorySheet"><h5 class="fw-bold">Highlight</h5><input type="file" id="stImg" class="form-control" accept="image/*"><input id="stTitle" class="form-control" placeholder="Title"><textarea id="stDesc" class="form-control" placeholder="Desc"></textarea><input type="date" id="stDate" class="form-control"><button class="btn-modern btn-primary-m" onclick="saveStory()">Post</button></div>
+    <div class="bottom-sheet" id="addEvtSheet"><input id="nEvt" class="form-control" placeholder="Event Name"><button class="btn-modern btn-primary-m" onclick="addEvt()">Create</button></div>
+    <div class="bottom-sheet" id="editAbhSheet"><textarea id="tAbh" class="form-control malayalam" rows="8"></textarea><button class="btn-modern btn-primary-m" onclick="saveAbh()">Save</button></div>
+    <div class="bottom-sheet" id="addTTSheet"><h5 class="fw-bold mb-3">Add Time Table</h5><select id="ttDay" class="form-select mb-3"><option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Saturday</option></select><label class="small text-muted">Example: 7:00 - Fiqh, 8:00 - Quran</label><textarea id="ttDesc" class="form-control" rows="6" placeholder="Type subjects with time..."></textarea><button class="btn-modern btn-primary-m" onclick="addTT()">Save</button></div>
+
+    <div id="idOverlay"><div class="d-flex justify-content-between mb-3 no-print"><h6 class="fw-bold text-white">ID Card</h6><button class="btn btn-sm btn-light" onclick="document.getElementById('idOverlay').style.display='none'; document.body.classList.remove('print-active-id');">X</button></div><div class="id-box"><div class="id-bg"></div><div class="position-absolute top-0 w-100 text-center text-white pt-3"><h6 class="fw-bold m-0 small">DALAILUSSUNNA DARS</h6><small style="font-size:0.65rem; opacity:0.9">AYIROOR</small></div><div class="id-pic"><img id="idImg" src=""></div><div class="id-info" id="idContent"></div></div><div class="text-center mt-3 no-print"><button class="btn-modern btn-primary-m" onclick="startPrint('id')">Print</button></div></div>
+
+    <div id="printArea"><div style="text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:15px"><h2 style="margin:0;font-weight:800">DALAILUSSUNNA DARS</h2><p style="margin:0;font-weight:bold">Thaqwa Juma Masjid Ayiroor | PH: 8589951951</p></div><div style="text-align:center;margin-bottom:20px"><span style="background:black;color:white;padding:8px 20px;border-radius:20px;font-weight:bold;font-size:14px">APPLICATION FOR ADMISSION</span></div><div style="width:130px;height:150px;border:1px solid #000;float:right;margin-left:15px" id="pPhotoBox"></div><div class="small fw-bold fst-italic mt-2">Name</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pName"></div><div class="small fw-bold fst-italic mt-2">Malayalam</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pMal"></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:2"><div class="small fw-bold fst-italic">DOB</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pDob"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Age</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pAge"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Blood</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pBld"></div></div></div><div class="small fw-bold fst-italic mt-2">Aadhar</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pAdh"></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:2"><div class="small fw-bold fst-italic">Father</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pFat"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Mob</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pFmob"></div></div></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:2"><div class="small fw-bold fst-italic">Mother</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pMot"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Mob</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pMmob"></div></div></div><div class="small fw-bold fst-italic mt-2">Guardian</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pGua"></div><div class="small fw-bold fst-italic mt-2">Address</div><div style="border-bottom:1px solid #000;min-height:40px;font-weight:bold" id="pAddr"></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:1"><div class="small fw-bold fst-italic">Pin</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pPin"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Mobile</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pMob"></div></div></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:1"><div class="small fw-bold fst-italic">Mahallu</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pMah"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">Panchayath</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pPan"></div></div></div><div style="display:flex;gap:15px;margin-top:5px"><div style="flex:1"><div class="small fw-bold fst-italic">Taluk</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pTal"></div></div><div style="flex:1"><div class="small fw-bold fst-italic">District</div><div style="border-bottom:1px solid #000;font-weight:bold" id="pDis"></div></div></div><div style="margin-top:30px;font-size:12px;text-align:center;font-style:italic">I hereby declare that all informations are true...</div><div style="margin-top:40px;display:flex;justify-content:space-between"><div>Place:<br>Date:</div><div style="text-align:right">Signature of Applicant</div></div><div style="border-top:2px solid #000;margin-top:20px;padding-top:5px;font-weight:bold">Admission No: <span id="pAdmNo"></span></div></div>
+    
+    <div id="ttPrintArea"><h2 style="text-align:center;margin-bottom:10px;">DALAILUSSUNNA - TIME TABLE</h2><table class="tt-table"><thead><tr><th style="width:20%">DAY</th><th>SCHEDULE</th></tr></thead><tbody id="ttPrintBody"></tbody></table></div>
+    <div id="pdfArea" style="display:none;padding:30px"><h3 style="text-align:center;margin-bottom:20px">Attendance Report</h3><p style="text-align:center" id="pdfDt"></p><table class="pdf-table"><thead><tr><th>SL</th><th>Name</th><th>Status</th></tr></thead><tbody id="pdfBody"></tbody></table></div>
+
+    <script>
+        let db=JSON.parse(localStorage.getItem('darsFinalV11'))||{students:[],staff:[],food:[],events:['General'],evtTx:[],tt:[],stories:[],abh:'Welcome...',offTx:[]}; let curDate=new Date();
+        function login(){if(document.getElementById('uName').value=='admin'&&document.getElementById('pWord').value=='123456'){document.getElementById('loginPage').style.display='none';document.getElementById('appShell').style.display='block';render();if(localStorage.getItem('theme')=='dark')toggleTheme();}else document.getElementById('err').classList.remove('d-none');}
+        function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('mainOverlay');if(s.classList.contains('active')){s.classList.remove('active');o.style.display='none';}else{s.classList.add('active');o.style.display='block';}}
+        function toggleTheme(){document.body.classList.toggle('dark-mode');localStorage.setItem('theme',document.body.classList.contains('dark-mode')?'dark':'light');}
+        function nav(id){document.querySelectorAll('.section').forEach(s=>s.classList.add('d-none'));document.getElementById(id).classList.remove('d-none');document.getElementById('sidebar').classList.remove('active');document.getElementById('mainOverlay').style.display='none';render();}
+        function openSheet(id){document.getElementById('sheetOverlay').style.display='block';setTimeout(()=>document.getElementById('sheetOverlay').classList.add('active'),10);document.getElementById(id).classList.add('open');if(id=='editAbhSheet')document.getElementById('tAbh').value=db.abh;}
+        function closeSheet(){document.getElementById('sheetOverlay').classList.remove('active');setTimeout(()=>document.getElementById('sheetOverlay').style.display='none',300);document.querySelectorAll('.bottom-sheet').forEach(s=>s.classList.remove('open'));}
+        function save(){localStorage.setItem('darsFinalV11',JSON.stringify(db));}
+        function getKey(){return curDate.toISOString().split('T')[0];}
+
+        function render(){
+            document.getElementById('dStud').innerText=db.students.length;document.getElementById('dispAbh').innerText=db.abh; let k=getKey(),p=0;db.students.forEach(s=>{if(s.logs?.[k]=='P')p++;});document.getElementById('dPres').innerText=p;
+            document.getElementById('storyList').innerHTML=db.stories.map((s,i)=>`<div class="story-card"><img src="${s.img||'https://via.placeholder.com/220x130'}" class="story-img"><div class="story-content"><b>${s.title}</b><p class="small m-0 opacity-75">${s.desc}</p><i class="bi bi-trash text-danger float-end" onclick="delStory(${i})"></i></div></div>`).join('');
+            document.getElementById('studentList').innerHTML=db.students.map(s=>`<div class="list-item"><div><h6 class="fw-bold m-0">${s.name}</h6><small>Ad:${s.adm}</small></div><div><button class="btn btn-light btn-sm me-1" onclick="printForm(${s.id})"><i class="bi bi-printer"></i></button><button class="btn btn-light btn-sm me-1" onclick="genId('stud',${s.id})"><i class="bi bi-person-badge"></i></button><i class="bi bi-trash text-danger" onclick="delStud(${s.id})"></i></div></div>`).join('');
+            document.getElementById('attDate').innerText=curDate.toLocaleDateString();
+            document.getElementById('attList').innerHTML=db.students.map(s=>`<div class="list-item"><span class="fw-bold">${s.name}</span><div class="d-flex"><div class="att-btn p ${s.logs?.[k]=='P'?'active':''}" onclick="mk(${s.id},'P')">P</div><div class="att-btn a ${s.logs?.[k]=='A'?'active':''}" onclick="mk(${s.id},'A')">A</div><div class="att-btn l ${s.logs?.[k]=='L'?'active':''}" onclick="mk(${s.id},'L')">L</div></div></div>`).join('');
+            
+            document.getElementById('staffList').innerHTML=db.staff.map(s=>`<div class="list-item"><div><b>${s.name}</b><br><small>${s.role}</small></div><div><button class="btn btn-light btn-sm me-1" onclick="genId('st',${s.id})"><i class="bi bi-person-badge"></i></button><i class="bi bi-trash text-danger" onclick="delStaff(${s.id})"></i></div></div>`).join('');
+            document.getElementById('foodList').innerHTML=db.food.map((f,i)=>`<div class="list-item"><div><b>${f.name}</b><br><small class="text-primary">Std: ${f.std}</small></div><div><a href="tel:${f.ph}" class="btn btn-light btn-sm me-1"><i class="bi bi-telephone text-success"></i></a><i class="bi bi-trash text-danger" onclick="delFood(${i})"></i></div></div>`).join('');
+            document.getElementById('ttList').innerHTML=db.tt.map((t,i)=>`<div class="card-box p-3 mb-2"><div class="d-flex justify-content-between"><h6 class="fw-bold">${t.day}</h6><i class="bi bi-trash text-danger" onclick="delTT(${i})"></i></div><p class="m-0 small opacity-75" style="white-space:pre-wrap">${t.desc}</p></div>`).join('');
+            document.getElementById('lvList').innerHTML=db.leave.map((l,i)=>`<div class="list-item"><div><b>${l.name}</b><br><small>Back: ${l.in.replace('T',' ')}</small></div><i class="bi bi-trash text-danger" onclick="delLv(${i})"></i></div>`).join('');
+            
+            let sel=document.getElementById('selEvent');if(sel.options.length!=db.events.length)sel.innerHTML=db.events.map(e=>`<option>${e}</option>`).join('');renderAcc();
+        }
+
+        function saveStud(){let s={id:Date.now(),name:document.getElementById('sName').value,adm:document.getElementById('sAdm').value,mal:document.getElementById('sMal').value,dob:document.getElementById('sDob').value,age:document.getElementById('sAge').value,bld:document.getElementById('sBld').value,adh:document.getElementById('sAdh').value,fat:document.getElementById('sFat').value,fmob:document.getElementById('sFmob').value,mot:document.getElementById('sMot').value,mmob:document.getElementById('sMmob').value,gua:document.getElementById('sGua').value,addr:document.getElementById('sAddr').value,pin:document.getElementById('sPin').value,mob:document.getElementById('sMob').value,mah:document.getElementById('sMah').value,pan:document.getElementById('sPan').value,tal:document.getElementById('sTal').value,dis:document.getElementById('sDis').value,logs:{},photo:null};if(!s.name)return;let f=document.getElementById('sPhoto').files[0];if(f){let r=new FileReader();r.onload=e=>{s.photo=e.target.result;db.students.push(s);save();closeSheet();render();};r.readAsDataURL(f);}else{db.students.push(s);save();closeSheet();render();}}
+        function openTxSheet(m){document.getElementById('txMode').value=m;openSheet('txSheet');setTxType('inc');}
+        function setTxType(t){document.getElementById('txType').value=t;document.getElementById('btnInc').className=t=='inc'?'btn btn-sm flex-fill fw-bold btn-success':'btn btn-sm flex-fill fw-bold text-muted';document.getElementById('btnExp').className=t=='exp'?'btn btn-sm flex-fill fw-bold btn-danger':'btn btn-sm flex-fill fw-bold text-muted';}
+        function saveTx(){let m=document.getElementById('txMode').value,t=document.getElementById('txType').value,d=document.getElementById('txDesc').value,a=parseInt(document.getElementById('txAmt').value),dt=document.getElementById('txDate').value||getKey();if(m=='event')db.evtTx.unshift({id:Date.now(),evt:document.getElementById('selEvent').value,type:t,name:d,amt:a,date:dt});else db.offTx.unshift({id:Date.now(),type:t,desc:d,amt:a,date:dt});save();closeSheet();renderAcc();}
+        function renderAcc(){let en=document.getElementById('selEvent').value,tx=db.evtTx.filter(x=>x.evt==en),c=0,e=0;tx.forEach(x=>{if(x.type=='inc')c+=x.amt;else e+=x.amt;});document.getElementById('evtCol').innerText='₹'+c;document.getElementById('evtExp').innerText='₹'+e;document.getElementById('evtList').innerHTML=tx.map(x=>`<div class="list-item"><div><b>${x.name}</b><br><small class="opacity-50">${x.date}</small></div><div><span class="${x.type=='inc'?'text-success':'text-danger'} fw-bold">₹${x.amt}</span><i class="bi bi-trash text-danger ms-2" onclick="delEvtTx(${x.id})"></i></div></div>`).join('');let ob=0;db.offTx.forEach(x=>{if(x.type=='inc')ob+=x.amt;else ob-=x.amt;});document.getElementById('offBal').innerText='₹'+ob;document.getElementById('offList').innerHTML=db.offTx.map(x=>`<div class="list-item"><span>${x.desc}</span><div><span class="${x.type=='inc'?'text-success':'text-danger'} fw-bold">₹${x.amt}</span><i class="bi bi-trash text-danger ms-2" onclick="delOffTx(${x.id})"></i></div></div>`).join('');}
+        function showWinner(){let en=document.getElementById('selEvent').value,tx=db.evtTx.filter(x=>x.evt==en&&x.type=='inc');if(tx.length){tx.sort((a,b)=>b.amt-a.amt);document.getElementById('winName').innerText=tx[0].name;document.getElementById('winAmt').innerText='₹'+tx[0].amt;document.getElementById('winBox').style.display='block';}else alert('No Data');}
+        
+        function sendFeedback(){ let t=document.getElementById('feedTxt').value; if(t) window.open(`https://wa.me/918547931509?text=${encodeURIComponent(t)}`); }
+        function addFd(){db.food.push({name:document.getElementById('fdN').value,std:document.getElementById('fdS').value,ph:document.getElementById('fdP').value});save();closeSheet();render();}
+        function addSt(){db.staff.push({id:Date.now(),name:document.getElementById('stN').value,role:document.getElementById('stR').value,mob:document.getElementById('stM').value});save();closeSheet();render();}
+        function addLv(){db.leave.push({name:document.getElementById('lvName').value,out:document.getElementById('lvOut').value,in:document.getElementById('lvIn').value,rsn:document.getElementById('lvRsn').value});save();closeSheet();render();}
+        function addTT(){db.tt.push({day:document.getElementById('ttDay').value,desc:document.getElementById('ttDesc').value});save();closeSheet();render();}
+        function saveStory(){let t=document.getElementById('stTitle').value,d=document.getElementById('stDesc').value,f=document.getElementById('stImg').files[0];let o={title:t,desc:d,img:null};if(f){let r=new FileReader();r.onload=e=>{o.img=e.target.result;db.stories.unshift(o);save();closeSheet();render();};r.readAsDataURL(f);}else{db.stories.unshift(o);save();closeSheet();render();}}
+        function addEvt(){db.events.push(document.getElementById('nEvt').value);save();closeSheet();render();}
+        function saveAbh(){db.abh=document.getElementById('tAbh').value;save();closeSheet();render();}
+        function mk(id,s){let st=db.students.find(x=>x.id==id);st.logs[getKey()]=s;save();render();}
+        function chDate(d){curDate.setDate(curDate.getDate()+d);render();}
+        function swTab(t){document.getElementById('secEvent').classList.toggle('d-none',t!='event');document.getElementById('secOffice').classList.toggle('d-none',t!='office');}
+        function markAllP(){db.students.forEach(s=>s.logs[getKey()]='P');save();render();}
+        function dlPDF(){let k=getKey();document.getElementById('pdfDt').innerText=k;document.getElementById('pdfBody').innerHTML=db.students.map((s,i)=>`<tr><td>${i+1}</td><td>${s.name}</td><td>${s.logs[k]||'-'}</td></tr>`).join('');let el=document.getElementById('pdfArea');el.style.display='block';html2pdf().from(el).save(`Att_${k}.pdf`).then(()=>el.style.display='none');}
+        
+        function printForm(id){let s=db.students.find(x=>x.id==id);['Name','Mal','Dob','Age','Bld','Adh','Fat','Fmob','Mot','Mmob','Gua','Addr','Pin','Mob','Mah','Pan','Tal','Dis','AdmNo'].forEach(k=>document.getElementById('p'+k).innerText=s[k.toLowerCase()]||'');if(s.photo)document.getElementById('pPhotoBox').innerHTML=`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`; startPrint('form');}
+        function genId(t,id){document.getElementById('idOverlay').style.display='block';let s=t=='stud'?db.students.find(x=>x.id==id):db.staff.find(x=>x.id==id);document.getElementById('idImg').src=s.photo||'';document.getElementById('idContent').innerHTML=`<h5 class="fw-bold">${s.name}</h5><small>${t=='stud'?'Student':'Staff'}</small>`;}
+        
+        function startPrint(type){
+            document.body.className = type === 'form' ? 'print-active-form' : (type === 'id' ? 'print-active-id' : 'print-active-tt');
+            if(type === 'tt') {
+                const dayOrder = {"Sunday":1, "Monday":2, "Tuesday":3, "Wednesday":4, "Thursday":5, "Saturday":6};
+                db.tt.sort((a,b) => dayOrder[a.day] - dayOrder[b.day]);
+                document.getElementById('ttPrintBody').innerHTML = db.tt.map(t => `<tr><td style="font-weight:bold; width:150px; text-transform:uppercase; text-align:center;">${t.day}</td><td>${t.desc}</td></tr>`).join('');
+            }
+            window.print();
+            setTimeout(() => { document.body.className = localStorage.getItem('theme') === 'dark' ? 'dark-mode' : ''; }, 1000);
+        }
+        
+        function delStud(id){if(confirm('Delete?')){db.students=db.students.filter(x=>x.id!=id);save();render();}}
+        function delStaff(id){if(confirm('Delete?')){db.staff=db.staff.filter(x=>x.id!=id);save();render();}}
+        function delFood(i){if(confirm('Delete?')){db.food.splice(i,1);save();render();}}
+        function delTT(i){if(confirm('Delete?')){db.tt.splice(i,1);save();render();}}
+        function delLv(i){if(confirm('Delete?')){db.leave.splice(i,1);save();render();}}
+        function delStory(i){if(confirm('Delete?')){db.stories.splice(i,1);save();render();}}
+        function delEvtTx(id){if(confirm('Delete?')){db.evtTx=db.evtTx.filter(x=>x.id!=id);save();renderAcc();}}
+        function delOffTx(id){if(confirm('Delete?')){db.offTx=db.offTx.filter(x=>x.id!=id);save();renderAcc();}}
+        function backupData(){let a=document.createElement('a');a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(db));a.download="backup.json";a.click();}
+        function resetData(){if(confirm("Reset All?")){localStorage.removeItem('darsFinalV11');location.reload();}}
+    </script>
+</body>
+</html>
